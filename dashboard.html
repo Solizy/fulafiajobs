@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Job Board Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="database.js"></script>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <ul>
+      <li><a href="dashboard.html" class="active">Dashboard</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li><a href="#">Saved Jobs</a></li>
+      <li><a href="#">Applications</a></li>
+      <li><a href="#">Job Alerts</a></li>
+      <li><a href="#">Settings</a></li>
+      <li><a href="#" id="logout-btn">Logout</a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <header>
+      <h1>Welcome, <span id="user-name">User</span></h1>
+      <p>Your career dashboard</p>
+    </header>
+
+    <section class="cards">
+      <div class="card">
+        <h3>Applied Jobs</h3>
+        <p id="applied-jobs-count">0 Applications</p>
+      </div>
+      <div class="card">
+        <h3>Saved Jobs</h3>
+        <p id="saved-jobs-count">0 Bookmarked</p>
+      </div>
+      <div class="card">
+        <h3>Profile Completion</h3>
+        <p id="profile-completion">0%</p>
+      </div>
+    </section>
+
+    <section class="jobs">
+      <h2>Recommended Jobs</h2>
+      <ul id="jobs-list">
+        <!-- Jobs will be loaded dynamically -->
+      </ul>
+      <div class="campus-jobs">
+        <h3>ACADEMIC SUPPORT</h3>
+        <button class="apply-btn" onclick="applyCampusJob()">APPLY</button>
+      </div>
+      <div class="campus-jobs">
+        <h3>CAMPUS SERVICES AND FACILITIES</h3>
+        <button class="apply-btn" onclick="applyCampusServices()">APPLY</button>
+      </div>
+      <div class="campus-jobs">
+        <h3>TECH AND MEDIA SUPPORT</h3>
+        <button class="apply-btn" onclick="applyTechSupport()">APPLY</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Function to calculate profile completion percentage
+    function calculateProfileCompletion(userData) {
+      const profileFields = [
+        'fullname', 'email', 'phone', 'gender', 'dob', 
+        'matricno', 'course', 'level', 'faculty'
+      ];
+      
+      let filledFields = 0;
+      profileFields.forEach(field => {
+        if (userData[field] && userData[field].toString().trim() !== '') {
+          filledFields++;
+        }
+      });
+      
+      return Math.round((filledFields / profileFields.length) * 100);
+    }
+
+    // Load jobs from database
+    function loadJobs() {
+      const jobs = jobBoardDB.getAllJobs();
+      const jobsList = document.getElementById('jobs-list');
+      
+      jobsList.innerHTML = '';
+      jobs.slice(0, 3).forEach(job => { // Show only first 3 jobs
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <div>
+            <strong>${job.title}</strong> at ${job.company}
+            <span>${job.location} · ${job.type}</span>
+            <small style="display: block; color: #ccc; margin-top: 5px;">${job.salary}</small>
+          </div>
+          <button onclick="applyForJob(${job.id})" style="margin-left: auto;">Apply</button>
+        `;
+        jobsList.appendChild(li);
+      });
+    }
+
+    // Apply for job function
+    function applyForJob(jobId) {
+      const currentUserId = localStorage.getItem('currentUserId');
+      if (!currentUserId) {
+        alert('Please login first');
+        return;
+      }
+
+      const application = jobBoardDB.createApplication({
+        userId: parseInt(currentUserId),
+        jobId: jobId,
+        coverLetter: 'Applied through dashboard'
+      });
+
+      if (application) {
+        alert('Application submitted successfully!');
+        loadUserStats(); // Refresh stats
+      }
+    }
+
+    // Load user statistics
+    function loadUserStats() {
+      const currentUserId = localStorage.getItem('currentUserId');
+      if (currentUserId) {
+        const stats = jobBoardDB.getUserStats(parseInt(currentUserId));
+        
+        document.getElementById('applied-jobs-count').textContent = 
+          `${stats.totalApplications} Application${stats.totalApplications !== 1 ? 's' : ''}`;
+        
+        document.getElementById('saved-jobs-count').textContent = 
+          `${stats.savedJobsCount} Bookmarked`;
+        
+        document.getElementById('profile-completion').textContent = 
+          `${stats.profileCompletionPercentage}%`;
+      }
+    }
+    
+    // Handle campus job application
+    function applyCampusJob() {
+      const currentUserId = localStorage.getItem('currentUserId');
+      if (!currentUserId) {
+        alert('Please login first');
+        return;
+      }
+      
+      alert('Your application for campus job has been submitted successfully!');
+    }
+    
+    // Handle campus services application
+    function applyCampusServices() {
+      const currentUserId = localStorage.getItem('currentUserId');
+      if (!currentUserId) {
+        alert('Please login first');
+        return;
+      }
+      
+      alert('Your request for campus services and facilities has been submitted successfully!');
+    }
+    
+    // Handle tech and media support application
+    function applyTechSupport() {
+      const currentUserId = localStorage.getItem('currentUserId');
+      if (!currentUserId) {
+        alert('Please login first');
+        return;
+      }
+      
+      alert('Your request for tech and media support has been submitted successfully!');
+    }
+
+    // Retrieve user data from localStorage
+    document.addEventListener('DOMContentLoaded', function() {
+      const userData = JSON.parse(localStorage.getItem('userData'));
+      const currentUserId = localStorage.getItem('currentUserId');
+      
+      if (userData && currentUserId) {
+        // Get fresh user data from database
+        const dbUser = jobBoardDB.getUserById(parseInt(currentUserId));
+        if (dbUser) {
+          // Update localStorage with fresh data
+          localStorage.setItem('userData', JSON.stringify(dbUser));
+          userData = dbUser;
+        }
+
+        // Update welcome message - display the user's full name from registration
+        if (userData.fullname) {
+          document.getElementById('user-name').textContent = userData.fullname;
+        } else {
+          document.getElementById('user-name').textContent = 'User';
+        }
+        
+        // Update profile details
+        document.getElementById('profile-fullname').textContent = userData.fullname || '-';
+        document.getElementById('profile-email').textContent = userData.email || '-';
+        document.getElementById('profile-phone').textContent = userData.phone || '-';
+        document.getElementById('profile-gender').textContent = userData.gender || '-';
+        document.getElementById('profile-dob').textContent = userData.dob || '-';
+        document.getElementById('profile-matricno').textContent = userData.matricno || '-';
+        document.getElementById('profile-course').textContent = userData.course || '-';
+        document.getElementById('profile-level').textContent = userData.level || '-';
+        document.getElementById('profile-faculty').textContent = userData.faculty || '-';
+        
+        // Load user statistics from database
+        loadUserStats();
+        
+        // Load jobs from database
+        loadJobs();
+      } else {
+        // If no user data, redirect to login
+        alert('Please login to access dashboard');
+        window.location.href = 'login.html';
+      }
+    });
+  </script>
+  <!-- Logout Confirmation Modal -->
+  <div id="logout-modal" class="modal">
+    <div class="modal-content">
+      <h3>Confirm Logout</h3>
+      <p>Are you sure you want to logout?</p>
+      <div class="modal-buttons">
+        <button id="stay-btn">STAY</button>
+        <button id="leave-btn">LEAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Logout confirmation functionality
+    document.getElementById('logout-btn').addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('logout-modal').style.display = 'flex';
+    });
+
+    document.getElementById('stay-btn').addEventListener('click', function() {
+      document.getElementById('logout-modal').style.display = 'none';
+    });
+
+    document.getElementById('leave-btn').addEventListener('click', function() {
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>

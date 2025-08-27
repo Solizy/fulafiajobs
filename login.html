@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="login.css">
+    <script src="database.js"></script>
+</head>
+
+<body>
+         <h1>WELCOME BACK</h1>
+
+           <video src="3.mp4" autoplay muted loop id="bg"></video>
+           
+         <div>
+              <div class="input">
+                    <h2> LOGIN HERE</h2>
+                   <label for="email">Email:</label>
+                   <input type="text" placeholder="Enter email address" id="email"><br>
+                   <label for="password">Password:</label>
+                   <input type="password" placeholder="Enter password" id="password"><br>
+                   <label for="Remember">Remember me:</label>
+                   <input type="checkbox" id="remember"><br>
+                   <button class="submit" id="login">Login</button><br>
+                   <label for="forget">Don't have an account? </label>
+                   <a href="signup.html">Sign up</a>
+
+              </div>
+         </div>
+         
+         <script>
+            document.getElementById('login').addEventListener('click', function() {
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                
+                if (!email || !password) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+                
+                // Check user credentials in database
+                const user = jobBoardDB.getUserByEmail(email);
+                
+                if (user && user.password === password) {
+                    // Both email and password match
+                    localStorage.setItem('currentUserId', user.id);
+                    localStorage.setItem('userData', JSON.stringify(user));
+                    alert('Login successful!');
+                    window.location.href = 'dashboard.html';
+                } else if (!user) {
+                    // No user found with this email
+                    alert('User not found. Please sign up first.');
+                    window.location.href = 'signup.html';
+                } else {
+                    // User exists but password is incorrect
+                    alert('INCORRECT EMAIL OR PASSWORD');
+                }
+            });
+         </script>
+</body>
+</html>

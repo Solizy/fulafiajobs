@@ -1,0 +1,64 @@
+h1{
+    align-items: center;
+    color: white;
+    font-size: 50px;
+    justify-self: center;
+    align-self: center;
+
+}
+
+.input{
+    align-content: center;
+    justify-self: center;
+    justify-content: center;
+    text-align: justify;
+    color: white;
+    background-color: rgba(0, 0, 255, 0.171);
+    padding: 80px;
+    padding-bottom: 90px;
+    border-radius: 30px;
+    box-shadow: black ;
+}
+
+#bg{
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  min-width: 100%;
+  min-height: 100%;
+  width: auto;
+  height: auto;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  z-index: -1;
+}
+
+.input h2{
+    justify-self: center;
+    margin-bottom: 50px;
+}
+
+#email, #password{
+    outline: none;
+    background-color: rgba(0, 0, 255, 0);
+    border: none;
+    border-bottom: solid;
+    border-width: 1px;
+    margin-bottom: 25px;
+}
+
+#remember{
+    margin-bottom: 50px;
+}
+
+#login{
+    background-color: blue;
+    border: none;
+    border-radius: 20px;
+    height: 30px;
+    width: 100px;
+    margin-left: 60px;
+    margin-bottom: 20px;
+}
+
+

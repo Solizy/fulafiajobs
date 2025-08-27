@@ -1,0 +1,63 @@
+*{
+    margin: 0;
+    padding: 0;
+    font-family: tahoma;
+}
+
+#bg{
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  min-width: 100%;
+  min-height: 100%;
+  width: auto;
+  height: auto;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  z-index: -1;
+}
+
+.signup{
+    margin-top: 50px;
+    align-content: center;
+    justify-self: center;
+    justify-content: center;
+    text-align: justify;
+    color: white;
+    background-color: rgba(0, 0, 255, 0.171);
+    padding: 80px;
+    padding-bottom: 90px;
+    border-radius: 30px;
+    box-shadow: black ;
+}
+
+.signup h1{
+    justify-self: center;
+    margin-bottom: 40px;
+}
+
+#fullname, #email, #dob, #password, #phone, #matricno, #course, #level, #faculty{
+    background-color: rgba(0, 0, 255, 0);
+    border: none;
+    border-bottom: solid;
+    border-width: 1px;
+    margin-bottom: 20px;
+    outline: none;
+}
+
+#gender, #dob, #profile_photo{
+    margin-bottom: 20px;
+}
+
+#submit{
+    background-color: blue;
+    color: white;
+    height: 40px;
+    width: 100px;
+    font-weight: bold;
+    font-size: 15px;
+    border: none;
+    border-radius: 30px;
+    margin-left: 100px;
+    margin-top: 35px;
+}

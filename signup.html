@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Registration</title>
+        <link rel="stylesheet" href="signup.css">
+        <script src="database.js"></script>
+    </head>
+
+    <body>
+
+        <video src="3.mp4" autoplay muted loop id="bg"></video>
+        <div class="signup"> 
+                    <h1>REGISTRATION</h1>
+                    <form id="registrationForm">
+                        <label for="full name">Full Name:</label>
+                        <input type="text" name="fullname" id="fullname" required><br>
+                        <label for="gender">Gender:</label>
+                        <label for="male">Male</label>
+                        <input type="radio" name="gender" id="male" value="Male">
+                        <label for="female">Female</label>
+                        <input type="radio" name="gender" id="female" value="Female"><br>
+                        <label for="dob">Date of Birth:</label>
+                        <input type="date" name="dob" id="dob"><br>
+                        <label for="email">Email:</label>
+                        <input type="email" name="email" id="email"><br>
+                        <label for="password">Password:</label>
+                        <input type="password" name="password" id="password"><br>
+                        <label for="phone">Phone Number:</label>
+                        <input type="tel" name="phone" id="phone"><br>
+                        <label for="matricno">Matriculation No:</label>
+                        <input type="text" name="matricno" id="matricno"><br>
+                        <label for="course">Course:</label>
+                        <input type="text" name="course" id="course"><br>
+                        <label for="level">Level:</label>
+                        <input type="number" name="level" id="level"><br>
+                        <label for="faculty">Faculty:</label>
+                        <input type="text" name="faculty" id="faculty"><br>
+                        <label for="profile_photo">Profile Picture:</label>
+                        <input type="file" name="profile_photo" id="profile_photo"><br>
+                        <button type="submit" id="submit">Sign up</button>
+                    </form>
+                    
+                    <script>
+                        document.getElementById('registrationForm').addEventListener('submit', function(event) {
+                            event.preventDefault();
+                            
+                            // Basic validation
+                            const fullname = document.getElementById('fullname').value;
+                            const email = document.getElementById('email').value;
+                            const password = document.getElementById('password').value;
+                            
+                            if (!fullname || !email || !password) {
+                                alert('Please fill in all required fields (Full Name, Email, Password)');
+                                return;
+                            }
+                            
+                            // Check if user already exists
+                            const existingUser = jobBoardDB.getUserByEmail(email);
+                            if (existingUser) {
+                                alert('User with this email already exists. Please use a different email or login.');
+                                return;
+                            }
+                            
+                            // Handle profile photo
+                            const profilePhotoFile = document.getElementById('profile_photo').files[0];
+                            let profilePhotoData = null;
+                            
+                            const processRegistration = (photoData) => {
+                                // Collect form data
+                                const userData = {
+                                    fullname: fullname,
+                                    gender: document.querySelector('input[name="gender"]:checked') ? 
+                                            document.querySelector('input[name="gender"]:checked').value : '',
+                                    dob: document.getElementById('dob').value,
+                                    email: email,
+                                    password: password,
+                                    phone: document.getElementById('phone').value,
+                                    matricno: document.getElementById('matricno').value,
+                                    course: document.getElementById('course').value,
+                                    level: document.getElementById('level').value,
+                                    faculty: document.getElementById('faculty').value,
+                                    profilePhoto: photoData
+                                };
+                                
+                                // Create user in database
+                                const newUser = jobBoardDB.createUser(userData);
+                                
+                                // Store current user session
+                                localStorage.setItem('currentUserId', newUser.id);
+                                localStorage.setItem('userData', JSON.stringify(newUser));
+                                
+                                alert('Registration successful!');
+                                // Redirect to dashboard
+                                window.location.href = 'dashboard.html';
+                            };
+                            
+                            // Process profile photo if uploaded
+                            if (profilePhotoFile) {
+                                const reader = new FileReader();
+                                reader.onload = function(e) {
+                                    processRegistration(e.target.result);
+                                };
+                                reader.readAsDataURL(profilePhotoFile);
+                            } else {
+                                processRegistration(null);
+                            }
+                        });
+                    </script>
+        </div>
+    </body>
+</html>

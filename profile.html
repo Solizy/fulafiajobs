@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Profile</title>
+  <link rel="stylesheet" href="profile.css">
+  <script src="database.js"></script>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <ul>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="profile.html" class="active">Profile</a></li>
+      <li><a href="#">Saved Jobs</a></li>
+      <li><a href="#">Applications</a></li>
+      <li><a href="#">Job Alerts</a></li>
+      <li><a href="#">Settings</a></li>
+      <li><a href="#">Logout</a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <header>
+      <h1>Your Profile</h1>
+      <p>Manage your personal information</p>
+    </header>
+
+    <section class="profile-container">
+      <div class="profile-header">
+        <div class="profile-picture">
+          <img id="profile-image" src="https://via.placeholder.com/150" alt="Profile Picture">
+        </div>
+        <div class="profile-name">
+          <h2 id="user-fullname">User Name</h2>
+          <p id="user-email">user@example.com</p>
+        </div>
+      </div>
+
+      <div class="profile-details">
+        <h3>Personal Information</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Full Name</label>
+            <p id="profile-fullname">-</p>
+          </div>
+          <div class="info-item">
+            <label>Email</label>
+            <p id="profile-email">-</p>
+          </div>
+          <div class="info-item">
+            <label>Phone Number</label>
+            <p id="profile-phone">-</p>
+          </div>
+          <div class="info-item">
+            <label>Gender</label>
+            <p id="profile-gender">-</p>
+          </div>
+          <div class="info-item">
+            <label>Date of Birth</label>
+            <p id="profile-dob">-</p>
+          </div>
+        </div>
+
+        <h3>Academic Information</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Matriculation No</label>
+            <p id="profile-matricno">-</p>
+          </div>
+          <div class="info-item">
+            <label>Course</label>
+            <p id="profile-course">-</p>
+          </div>
+          <div class="info-item">
+            <label>Level</label>
+            <p id="profile-level">-</p>
+          </div>
+          <div class="info-item">
+            <label>Faculty</label>
+            <p id="profile-faculty">-</p>
+          </div>
+        </div>
+        
+        <h3>Qualification Information</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Skill</label>
+            <p id="profile-skill">-</p>
+          </div>
+          <div class="info-item">
+            <label>Blood Group</label>
+            <p id="profile-bloodgroup-display">-</p>
+            <div class="bloodgroup-dropdown-container" style="display: none;">
+              <select id="profile-bloodgroup" disabled>
+                <option value="">Select Blood Group</option>
+                <option value="GROUP A">GROUP A</option>
+                <option value="GROUP B">GROUP B</option>
+                <option value="GROUP AB">GROUP AB</option>
+                <option value="GROUP O">GROUP O</option>
+              </select>
+            </div>
+          </div>
+          <div class="info-item">
+            <label>Class</label>
+            <p id="profile-class-display">-</p>
+            <div class="dropdown-container" style="display: none;">
+              <select id="profile-class" disabled>
+                <option value="">Select Class</option>
+                <option value="1st class">1st Class</option>
+                <option value="2nd class">2nd Class</option>
+                <option value="3rd class">3rd Class</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <button id="edit-profile">Edit Profile</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Retrieve user data from localStorage when the page loads
+     document.addEventListener('DOMContentLoaded', function() {
+       const userData = JSON.parse(localStorage.getItem('userData'));
+       
+       if (userData) {
+         // Update profile header
+         document.getElementById('user-fullname').textContent = userData.fullname || 'User Name';
+         document.getElementById('user-email').textContent = userData.email || 'user@example.com';
+         
+         // Update profile photo if exists
+         if (userData.profilePhoto) {
+           document.getElementById('profile-image').src = userData.profilePhoto;
+         }
+         
+         // Update personal information
+         document.getElementById('profile-fullname').textContent = userData.fullname || '-';
+         document.getElementById('profile-email').textContent = userData.email || '-';
+         document.getElementById('profile-phone').textContent = userData.phone || '-';
+         document.getElementById('profile-gender').textContent = userData.gender || '-';
+         document.getElementById('profile-dob').textContent = userData.dob || '-';
+         
+         // Update academic information
+         document.getElementById('profile-matricno').textContent = userData.matricno || '-';
+         document.getElementById('profile-course').textContent = userData.course || '-';
+         document.getElementById('profile-level').textContent = userData.level || '-';
+         document.getElementById('profile-faculty').textContent = userData.faculty || '-';
+         
+         // Update qualification information
+         document.getElementById('profile-skill').textContent = userData.skill || '-';
+         document.getElementById('profile-bloodgroup-display').textContent = userData.bloodgroup || '-';
+         document.getElementById('profile-class-display').textContent = userData.class || '-';
+         
+         // Set the selected option in the bloodgroup dropdown
+         const bloodgroupDropdown = document.getElementById('profile-bloodgroup');
+         if (userData.bloodgroup) {
+           // Find and select the matching option
+           for (let i = 0; i < bloodgroupDropdown.options.length; i++) {
+             if (bloodgroupDropdown.options[i].value === userData.bloodgroup) {
+               bloodgroupDropdown.selectedIndex = i;
+               break;
+             }
+           }
+         } else {
+           bloodgroupDropdown.selectedIndex = 0; // Default to "Select Blood Group"
+         }
+         
+         // Set the selected option in the class dropdown
+         const classDropdown = document.getElementById('profile-class');
+         if (userData.class) {
+           // Find and select the matching option
+           for (let i = 0; i < classDropdown.options.length; i++) {
+             if (classDropdown.options[i].value === userData.class) {
+               classDropdown.selectedIndex = i;
+               break;
+             }
+           }
+         } else {
+           classDropdown.selectedIndex = 0; // Default to "Select Class"
+         }
+       } else {
+         // If no user data is found, redirect to signup page
+         alert('No user data found. Please register first.');
+         window.location.href = 'signup.html';
+       }
+       
+       // Add event listener for edit profile button
+       document.getElementById('edit-profile').addEventListener('click', function() {
+         toggleEditMode();
+       });
+     });
+
+    // Function to toggle between view and edit mode
+    function toggleEditMode() {
+      const editButton = document.getElementById('edit-profile');
+      const isEditing = editButton.textContent === 'Save Changes';
+      
+      if (isEditing) {
+        // Save mode - collect data and save
+        saveProfileChanges();
+      } else {
+        // Edit mode - make fields editable
+        enableEditMode();
+      }
+    }
+
+    // Function to enable edit mode
+    function enableEditMode() {
+      const userData = JSON.parse(localStorage.getItem('userData')) || {};
+      
+      // Add profile photo edit functionality
+      const profilePicture = document.querySelector('.profile-picture');
+      profilePicture.innerHTML = `
+        <img id="profile-image" src="${userData.profilePhoto || 'https://via.placeholder.com/150'}" alt="Profile Picture">
+        <input type="file" id="edit-profile-photo" accept="image/*" style="margin-top: 10px; width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 3px; background: white; color: black;">
+        <small style="color: #ccc; display: block; margin-top: 5px;">Choose new profile photo</small>
+      `;
+      
+      // Add event listener for profile photo change
+      document.getElementById('edit-profile-photo').addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            document.getElementById('profile-image').src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+      
+      // Keep Full Name, Gender, Date of Birth, and Email as read-only (non-editable)
+      document.getElementById('profile-fullname').innerHTML = 
+        `<span style="color: #ccc; font-style: italic;">${userData.fullname || '-'} </span>`;
+      
+      document.getElementById('profile-email').innerHTML = 
+        `<span style="color: #ccc; font-style: italic;">${userData.email || '-'} </span>`;
+      
+      document.getElementById('profile-gender').innerHTML = 
+        `<span style="color: #ccc; font-style: italic;">${userData.gender || '-'} </span>`;
+      
+      document.getElementById('profile-dob').innerHTML = 
+        `<span style="color: #ccc; font-style: italic;">${userData.dob || '-'} </span>`;
+      
+      // Make other fields editable
+      document.getElementById('profile-phone').innerHTML = 
+        `<input type="tel" id="edit-phone" value="${userData.phone || ''}" style="width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 3px; background: white; color: black;">`;
+      
+      document.getElementById('profile-matricno').innerHTML = 
+        `<input type="text" id="edit-matricno" value="${userData.matricno || ''}" style="width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 3px; background: white; color: black;">`;
+      
+      document.getElementById('profile-course').innerHTML = 
+        `<input type="text" id="edit-course" value="${userData.course || ''}" style="width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 3px; background: white; color: black;">`;
+      
+      document.getElementById('profile-level').innerHTML = 
+        `<input type="number" id="edit-level" value="${userData.level || ''}" style="width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 3px; background: white; color: black;">`;
+      
+      document.getElementById('profile-faculty').innerHTML = 
+        `<input type="text" id="edit-faculty" value="${userData.faculty || ''}" style="width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 3px; background: white; color: black;">`;
+      
+      // Make qualification information fields editable
+      document.getElementById('profile-skill').innerHTML = 
+        `<input type="text" id="edit-skill" value="${userData.skill || ''}" style="width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 3px; background: white; color: black;">`;
+      
+      // Show the blood group dropdown and hide the display paragraph
+      document.getElementById('profile-bloodgroup-display').style.display = 'none';
+      document.querySelector('.bloodgroup-dropdown-container').style.display = 'block';
+      document.getElementById('profile-bloodgroup').disabled = false;
+      
+      // Show the class dropdown and hide the display paragraph
+      document.getElementById('profile-class-display').style.display = 'none';
+      document.querySelector('.dropdown-container').style.display = 'block';
+      
+      // Enable the class dropdown for editing
+      document.getElementById('profile-class').disabled = false;
+      
+      // Change button text
+      document.getElementById('edit-profile').textContent = 'Save Changes';
+      document.getElementById('edit-profile').style.background = '#27ae60';
+    }
+
+    // Function to save profile changes
+     function saveProfileChanges() {
+       const currentUserId = localStorage.getItem('currentUserId');
+       if (!currentUserId) {
+         alert('Please login first');
+         return;
+       }
+     
+       // Collect only editable field updates
+       const updateData = {
+         phone: document.getElementById('edit-phone').value,
+         matricno: document.getElementById('edit-matricno').value,
+         course: document.getElementById('edit-course').value,
+         level: document.getElementById('edit-level').value,
+         faculty: document.getElementById('edit-faculty').value,
+         skill: document.getElementById('edit-skill').value,
+         bloodgroup: document.getElementById('edit-bloodgroup').value,
+         class: document.getElementById('profile-class').value,
+         profilePhoto: document.getElementById('profile-image').src
+       };
+       
+       // Update user in database
+       const updatedUser = jobBoardDB.updateUser(parseInt(currentUserId), updateData);
+       
+       if (updatedUser) {
+         // Update localStorage with fresh data
+         localStorage.setItem('userData', JSON.stringify(updatedUser));
+         
+         // Reset profile picture display
+         const profilePicture = document.querySelector('.profile-picture');
+         profilePicture.innerHTML = `<img id="profile-image" src="${updatedUser.profilePhoto || 'https://via.placeholder.com/150'}" alt="Profile Picture">`;
+         
+         // Update display elements
+         document.getElementById('profile-fullname').textContent = updatedUser.fullname || '-';
+         document.getElementById('profile-email').textContent = updatedUser.email || '-';
+         document.getElementById('profile-phone').textContent = updatedUser.phone || '-';
+         document.getElementById('profile-gender').textContent = updatedUser.gender || '-';
+         document.getElementById('profile-dob').textContent = updatedUser.dob || '-';
+         document.getElementById('profile-matricno').textContent = updatedUser.matricno || '-';
+         document.getElementById('profile-course').textContent = updatedUser.course || '-';
+         document.getElementById('profile-level').textContent = updatedUser.level || '-';
+         document.getElementById('profile-faculty').textContent = updatedUser.faculty || '-';
+         
+         // Update qualification information display
+         document.getElementById('profile-skill').textContent = updatedUser.skill || '-';
+         document.getElementById('profile-bloodgroup-display').textContent = updatedUser.bloodgroup || '-';
+         document.getElementById('profile-class-display').textContent = updatedUser.class || '-';
+         
+         // Update the bloodgroup dropdown to show the selected value
+         const bloodgroupDropdown = document.getElementById('profile-bloodgroup');
+         if (updatedUser.bloodgroup) {
+           // Find and select the matching option
+           for (let i = 0; i < bloodgroupDropdown.options.length; i++) {
+             if (bloodgroupDropdown.options[i].value === updatedUser.bloodgroup) {
+               bloodgroupDropdown.selectedIndex = i;
+               break;
+             }
+           }
+         } else {
+           bloodgroupDropdown.selectedIndex = 0; // Default to "Select Blood Group"
+         }
+         
+         // Hide the bloodgroup dropdown and show the display paragraph
+         document.getElementById('profile-bloodgroup-display').style.display = 'block';
+         document.querySelector('.bloodgroup-dropdown-container').style.display = 'none';
+         
+         // Disable the bloodgroup dropdown again
+         bloodgroupDropdown.disabled = true;
+         
+         // Update the class dropdown to show the selected value
+         const classDropdown = document.getElementById('profile-class');
+         if (updatedUser.class) {
+           // Find and select the matching option
+           for (let i = 0; i < classDropdown.options.length; i++) {
+             if (classDropdown.options[i].value === updatedUser.class) {
+               classDropdown.selectedIndex = i;
+               break;
+             }
+           }
+         } else {
+           classDropdown.selectedIndex = 0; // Default to "Select Class"
+         }
+         
+         // Hide the dropdown and show the display paragraph
+         document.getElementById('profile-class-display').style.display = 'block';
+         document.querySelector('.dropdown-container').style.display = 'none';
+         
+         // Disable the class dropdown again
+         classDropdown.disabled = true;
+         
+         // Reset button
+         document.getElementById('edit-profile').textContent = 'Edit Profile';
+         document.getElementById('edit-profile').style.background = '#3498db';
+         
+         alert('Profile updated successfully!');
+       } else {
+         alert('Failed to update profile. Please try again.');
+       }
+     }
+  </script>
+</body>
+</html>
